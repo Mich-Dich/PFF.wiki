@@ -39,12 +39,27 @@ PFF::serializer::yaml(filename, "window_attributes", option)
     .entry(KEY_VALUE(window_attributes->window_size_state));
 ```
 
-As the same funtion-chain can be used for serialization and deserilization, one can create a small [class] or [static-function] that is called when needed: 
+As the same funtion-chain can be used for serialization and deserilization, one can create a small [class] or [static-function] that is called with the needed [option]: 
 ```cpp
+static void todo_list_serialize(todo_list* todo_list, serializer::option option, const std::string& filename = "./config/todo_list.txt") {
+
+    serializer::yaml(filename, "todo_list", option)
+        .vector(KEY_VALUE(todo_list->m_topics), [&](serializer::yaml& yaml, const u64 x) {
+
+            yaml.entry(KEY_VALUE(todo_list->m_topics[x].name));
+            yaml.entry(KEY_VALUE(todo_list->m_topics[x].selected));
+            yaml.vector(KEY_VALUE(todo_list->m_topics[x].tasks), [&](serializer::yaml& inner, const u64 y) {
+
+                inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].title));
+                inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].description));
+                inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].done));
+            });
+        });
+}
 ```
 
 ### Function Explanation
-- The `yaml` function in the `PFF::serializer` namespace is the primary entry point for YAML serialization. It takes the filename, section name, and serialization option as parameters.
+- The `yaml` constructor in the `PFF::serializer` namespace is the primary entry point for YAML serialization. It takes the filename, section name, and serialization option as parameters.
 - The `entry` function is used to save primitive types or structs with primitive members.
 - The `vector` function is used to save vectors of structs.
 
@@ -61,6 +76,3 @@ yaml(const std::string& filename, const std::string& section_name, option option
 - `filename`: The name of the file to which the data will be serialized or from which it will be deserialized.
 - `section_name`: The name of the section under which the data will be stored in the file.
 - `option`: The option specifying whether to serialize or deserialize the data.
-
-## Conclusion
-YAML serialization in our game engine offers a flexible and readable solution for storing game data. By following the provided usage examples and understanding the implementation details, developers can efficiently utilize YAML serialization for their game projects.
