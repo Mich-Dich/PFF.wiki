@@ -15,12 +15,12 @@ auto option = PFF::serializer::option::load_from_file;
 
 PFF::serializer::yaml(filename, "todo_list", option)
     .vector(KEY_VALUE(todo_list->m_topics), [&](serializer::yaml& yaml, const u64 x) {
-        yaml.entry(KEY_VALUE(todo_list->m_topics[x].name));
-        yaml.entry(KEY_VALUE(todo_list->m_topics[x].selected));
-        yaml.vector(KEY_VALUE(todo_list->m_topics[x].tasks), [&](serializer::yaml& inner, const u64 y) {
-            inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].title));
-            inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].description));
-            inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].done));
+        yaml.entry(KEY_VALUE(todo_list->m_topics[x].name))
+            .entry(KEY_VALUE(todo_list->m_topics[x].selected))
+            .vector(KEY_VALUE(todo_list->m_topics[x].tasks), [&](serializer::yaml& inner, const u64 y) {
+            inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].title))
+                .entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].description))
+                .entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].done));
         });
     });
 ```
@@ -46,13 +46,13 @@ static void todo_list_serialize(todo_list* todo_list, serializer::option option,
     serializer::yaml(filename, "todo_list", option)
         .vector(KEY_VALUE(todo_list->m_topics), [&](serializer::yaml& yaml, const u64 x) {
 
-            yaml.entry(KEY_VALUE(todo_list->m_topics[x].name));
-            yaml.entry(KEY_VALUE(todo_list->m_topics[x].selected));
-            yaml.vector(KEY_VALUE(todo_list->m_topics[x].tasks), [&](serializer::yaml& inner, const u64 y) {
+            yaml.entry(KEY_VALUE(todo_list->m_topics[x].name))
+                .entry(KEY_VALUE(todo_list->m_topics[x].selected))
+                .vector(KEY_VALUE(todo_list->m_topics[x].tasks), [&](serializer::yaml& inner, const u64 y) {
 
-                inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].title));
-                inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].description));
-                inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].done));
+                inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].title))
+                    .entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].description))
+                    .entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].done));
             });
         });
 }
