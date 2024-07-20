@@ -10,36 +10,51 @@ The YAML serializer provided in our game engine facilitates the storage of game 
 
 ### Usage Example
 ```cpp
-std::string filename = "./saves/todo_list.txt";
-auto option = PFF::serializer::option::load_from_file;
+struct example_data {
 
-PFF::serializer::yaml(filename, "todo_list", option)
-    .vector(KEY_VALUE(todo_list->m_topics), [&](serializer::yaml& yaml, const u64 x) {
-        yaml.entry(KEY_VALUE(todo_list->m_topics[x].name))
-            .entry(KEY_VALUE(todo_list->m_topics[x].selected))
-            .vector(KEY_VALUE(todo_list->m_topics[x].tasks), [&](serializer::yaml& inner, const u64 y) {
-            inner.entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].title))
-                .entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].description))
-                .entry(KEY_VALUE(todo_list->m_topics[x].tasks[y].done));
-        });
-    });
+   std::string title{};
+   int integer = 0;
+   f32 float_num = 0.0f;
+   bool done = false;
+};
+
+struct example_struct {
+
+   std::string name{};
+   bool used = false;
+   std::vector<example_data> data_array{};
+};
+
+void test_serialization() {
+
+   // Creating and initializing an example_struct variable
+   example_struct my_example_struct = {};
+   my_example_struct.name = "Name A";
+   my_example_struct.used = true;
+   my_example_struct.data_array.push_back({ "Title 1", 42, 3.1415f, false });
+   my_example_struct.data_array.push_back({ "Title 2", 42, 3.1415f, true });
+
+   std::string filename = "./config/game_data.txt";                                // Name of file that should be used to read/write
+   std::string topic_name = "example_structure";                                   // Name of the serialized block in file
+   PFF::serializer::option loc_option = PFF::serializer::option::load_from_file;   // Defines wheter the serializer should save or load. The options are: option::load_from_file or option::save_to_file
+   
+   // This is the actual serializer. I opted to not use a reflection system
+   // You have to specify what data you want to save
+   PFF::serializer::yaml(filename, topic_name, loc_option)			
+      .entry(KEY_VALUE(my_example_struct.name))             // You can use the KEY_VALUE() macro to automaticly determin the name of the saved field. Here: "name"
+      .entry("is_var_in_use",  my_example_struct.used)      // You can also provide a custom name for the field
+      
+      .vector(KEY_VALUE(my_example_struct.data_array), [&](serializer::yaml& yaml, const u64 x) {
+      
+         yaml.entry(KEY_VALUE(my_example_struct.data_array[x].title))
+         .entry(KEY_VALUE(my_example_struct.data_array[x].integer))
+         .entry(KEY_VALUE(my_example_struct.data_array[x].float_num))
+         .entry(KEY_VALUE(my_example_struct.data_array[x].done));
+      });
+}
 ```
-OR
-```cpp
-std::string filename = "./config/window.txt";
-auto option = PFF::serializer::option::save_to_file;
 
-PFF::serializer::yaml(filename, "window_attributes", option)
-    .entry(KEY_VALUE(window_attributes->title))
-    .entry(KEY_VALUE(window_attributes->pos_x))
-    .entry(KEY_VALUE(window_attributes->pos_y))
-    .entry(KEY_VALUE(window_attributes->width))
-    .entry(KEY_VALUE(window_attributes->height))
-    .entry(KEY_VALUE(window_attributes->vsync))
-    .entry(KEY_VALUE(window_attributes->window_size_state));
-```
-
-As the same funtion-chain can be used for serialization and deserilization, one can create a small [class] or [static-function] that is called with the needed [option]: 
+As the same funtion-chain can be used for serialization and deserilization, one can create a small [class] or [function] that is called with the needed [option]: 
 ```cpp
 static void todo_list_serialize(todo_list* todo_list, serializer::option option, const std::string& filename = "./config/todo_list.txt") {
 
