@@ -4,10 +4,6 @@
 
 PFF (Procedurally Focused Framework) is a 3D game engine crafted in C/C++, designed with a primary focus on harnessing the potential of procedural generation. This wiki serves as a central hub for documentation, tutorials, and resources to help you make the most out of PFF.
 
-This shows PFF_editor rendering a mesh with 3.5 million vertices at the maximal frame rate
-(You can enable and disable the fps limiter using the [P] key in the editor (normaly it is automaticly limited to 60fps))
-![first_image](https://github.com/Mich-Dich/PFF/blob/master/resources/PFF_editor_vHol9hqUU4.png)
-
 ## Table of Contents
 
 - [Getting Started](#getting-started)
