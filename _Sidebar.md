@@ -4,6 +4,7 @@
 
 ## General
   - [Data Types](data_types)
+  - [Instalation](instalation)
 
 ## System
   - [Layer System](layer_system)
