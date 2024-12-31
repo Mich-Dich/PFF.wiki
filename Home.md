@@ -16,18 +16,33 @@ PFF (Procedurally Focused Framework) is a 3D game engine crafted in C/C++, desig
 - [License](#license)
 
 ## Getting Started
-
-To get started with PFF, follow these simple steps:
+To get started with PFF, follow these simple steps (You need to have the following software preinstalled: ```Git, Python```):
 
 1. Clone the repository using:
    ```
-   git clone --recursive https://github.com/Mich-Dich/PFF
+   git clone --branch dev --recursive git@github.com:Mich-Dich/PFF.git
    ```
 
-2. Execute the following file to create a VS 2022 solution:
+2. On Windows/Linux execute the setup script (Apple currently not supported)
    ```
-   AutoGenerateSolution.bat
+   python setup.py
    ```
+   This will:
+      - Update repo & submoduls.
+      - Check Envirement setup.
+      - Setup workspace
+        - Windows: create a VS 2022 solution.
+        - Linux: (still in dev)
+
+For more detailed instructions please visit our [Instalation wiki](https://github.com/Mich-Dich/PFF/wiki/Instalation)
+
+## Usage
+
+The engine always need a project to work with. As the ``` launcher ``` is still under development, it is recomended to start with our [PFF test project](https://github.com/Mich-Dich/PFF_test_project).
+
+You can direcktly start the Project, this will open the editor and then load the project.
+
+Or you can start the engine, but this will ask you everytime witch project to open. Please select the [.pffproj] file of the project you want to use
 
 For detailed instructions and setup guides, refer to the [Getting Started](link-to-getting-started-page) page.
 
@@ -44,12 +59,6 @@ PFF relies on the following dependencies:
 Make sure you install Vulkan SDK and update the path in [premake5.lua].
 
 For more information on dependencies and setup, visit the [Dependencies](link-to-dependencies-page) page.
-
-## Usage
-
-Learn how to start using PFF and integrate it into your projects. Whether you're utilizing the provided project, [Sandbox], or creating your own project, we've got you covered.
-
-For usage instructions and examples, check out the [Usage](link-to-usage-page) page.
 
 ## Procedural Generation Unleashed
 
