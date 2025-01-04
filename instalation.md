@@ -91,45 +91,39 @@ Installed via the setup script if not already present:
   ### Add Vulkan SDK to PATH
   - If Vulkan SDK is installed but not detected, you must manually add it to your environment. Follow these steps:
   1. Identify the Vulkan SDK directory. For example, it might be something like:
-    ```bash
-    cd /home/username/VulkanSDK/1.3.296.0
-    ```
+  ```bash
+  /home/username/vulkan/1.3.296.0
+  ```
   2. Open your shell configuration file to add the Vulkan SDK to your PATH. Depending on your shell:
     - For bash
-    ```bash
-    nano ~/.bashrc
-    ```
-    - For zsh
-    ```bash
-    nano ~/.zshrc
-    ```
-  3. Add the following lines to the end of the file:
-    ```bash
-    source setup-env.sh
-    ```
+  ```bash
+  nano ~/.bashrc
+  ```
+  3. Add the following lines to the end of the file (replace [~/vulkan/1.3.296.0/] wih your install location):
+  ```bash
+  source ~/vulkan/1.3.296.0/setup-env.sh
+  ```
   4. Apply the changes:
-    ```bash
-    source ~/.bashrc
-    ```
-    Or for `zsh`:
-    ```bash
-    source ~/.zshrc
-    ```
-
+  ```bash
+  source ~/.bashrc
+  ```
   5. Verify the configuration:
-    ```bash
-    echo $VULKAN_SDK
-    ```
-    This should output the Vulkan SDK path.
+  ```bash
+  echo $VULKAN_SDK
+  ```
+  This should output the Vulkan SDK path.
 
   ### Premake
   - Premake-5 will be installed and configured automatically by the script. If the automatic instlation fails, try manualy downloading & extrakting it to the engine root directory.
 
   ### Build Workspace
-  - The setup script generates Makefiles using Premake.
-  - Compile the engine using:
+  - Run Premake5 to generates Makefiles.  
   ```bash
-  make
+  ./premake5 gmake
+  ```
+  - Compile the engine (-j: use multiprocessor compilation):
+  ```bash
+  make -j
   ```
 
 ## Troubleshooting
