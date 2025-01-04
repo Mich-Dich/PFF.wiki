@@ -75,9 +75,9 @@ Installed via the setup script if not already present:
 ## Linux-Specific Instructions
 
   ### Install Required Libraries
-  - Install X11 libraries, which are mandatory. Use the following command:
+  - Install X11 and GTK libraries. Use the following command:
   ```bash
-  sudo apt install libx11-dev libxrandr-dev libxi-dev libxxf86vm-dev libgl1-mesa-dev
+  sudo apt install libx11-dev libxrandr-dev libxi-dev libxxf86vm-dev libgl1-mesa-dev libgtk-3-dev
   ```
 
   ### Python and Vulkan
