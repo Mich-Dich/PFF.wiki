@@ -94,8 +94,7 @@ Installed via the setup script if not already present:
   ```bash
   /home/username/vulkan/1.3.296.0
   ```
-  2. Open your shell configuration file to add the Vulkan SDK to your PATH. Depending on your shell:
-    - For bash
+  2. Open your shell configuration file to add the Vulkan SDK to your PATH. Depending on your shell (for bash):
   ```bash
   nano ~/.bashrc
   ```
