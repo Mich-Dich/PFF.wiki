@@ -1,104 +1,115 @@
-# PFF Logging System
- 
- The PFF Logging System provides a flexible and powerful way to handle logging and debugging output in your application. It supports multiple log levels, customizable log formatting, and the ability to control which messages are buffered or written directly to the log file. Below is a guide on how to use the logging system effectively.
- 
- ## Logging Messages
-  Use the `LogMsg` function to log messages directly with a specified severity:
+# Logger System
+The logger system in the PFF engine is designed to provide a flexible and efficient way to log messages from various parts of the application. It supports multiple severity levels and can log messages to both console and file outputs. This document will provide an in-depth look at the key components and their functionalities.
+
+## Logger Severity Levels
+The logger defines several severity levels to categorize log messages. These levels help in filtering and managing log output effectively.
+
+- **Severity Levels:**
+  - `Trace`: The lowest level, used for tracing program execution.
+  - `Debug`: Used for detailed debug information.
+  - `Info`: Informational messages that highlight progress.
+  - `Warn`: Messages for potentially harmful situations.
+  - `Error`: Error events that might still allow the application to continue.
+  - `Fatal`: Severe error events that lead to application shutdown.
+
+## Logger Initialization
+The logger will be initialized by the engine, as user you just need to use it as you need it
+
+## Logging Messages
+The logger provides a macro-based interface for logging messages at different severity levels. This allows for easy and consistent logging throughout the application.
+
+### Logging Macros
+- **Fatal Log:**
   ```cpp
-u32 test_var = 42;
-LO(Info, "This is an info message, example parameter: "<< test_var);
+  u32 test_int = 42;
+  f64 test_double = 3.1415;
+
+  LOG(Fatal, "This is a fatal error message. test_double: " << test_double);
+  LOG(Error, "This is an error message. test_double: " << test_double);
+  LOG(Warn, "This is a warning message.");
+  LOG(Info, "This is an informational message.");
+  LOG(Debug, "This is a debug message.");
+  LOG(Trace, "This is a trace message.");
   ```
 
-  Alternatively, use the `LogMessage` class for a more streamlined approach:
-  ```cpp
-PFF::logger::LogMessage(PFF::logger::LogMsgSeverity::Error, __FILE__, __FUNCTION__, __LINE__) << "This is an error message.";
-  ```
-   
-  ## Assertions and Validations
+## Changing Log Format
+The log message format can be customized using the `set_format` function. This allows developers to define how log messages are structured.
 
-  The logging system includes macros for assertions and validation checks:
+### Set Format Function
+```cpp
+void set_format(const std::string& new_format);
+```
+- **Example:**
+```cpp
+PFF::logger::set_format("[$B$T:$J  $L$X  $A  $F:$G$E] $C$Z");
+```
+
+### Format Tags
+The format of log messages can be customized with the following tags:
+
+- **Time and Date:**
+  - `$T`: Time in `hh:mm:ss`.
+  - `$H`: Hour in `hh`.
+  - `$M`: Minute in `mm`.
+  - `$S`: Second in `ss`.
+  - `$J`: Milliseconds in `jjj`.
+  - `$N`: Date in `yyyy:mm:dd`.
+  - `$Y`: Year in `yyyy`.
+  - `$O`: Month in `mm`.
+  - `$D`: Day in `dd`.
+
+- **Source Information:**
+  - `$Q`: Thread ID or associated label.
+  - `$F`: Full function name (e.g., `application::main`).
+  - `$P`: Only function name (e.g., `main`).
+  - `$A`: File name (e.g., `main.cpp`).
+  - `$I`: Only file name (e.g., `main.cpp`).
+  - `$G`: Line number (e.g., `1`, `42`).
+
+- **Log Level:**
+  - `$L`: Log level (e.g., `[TRACE]`, `[DEBUG]`, etc.).
+
+- **Formatting:**
+  - `$X`: Alignment, adds space for "INFO" & "WARN".
+  - `$B`: Color begin, starts color formatting.
+  - `$E`: Color end, resets color formatting.
+  - `$C`: The message content to be logged.
+  - `$Z`: New line, adds a new line in the message format.
+
+## Thread Labeling
+The logger supports labeling threads for easier identification in logs. This is useful for multi-threaded applications.
+
+### Registering a Thread Label
+```cpp
+void register_label_for_thread(const std::string& thread_label, std::thread::id thread_id = std::this_thread::get_id());
+```
+- **Example: call this from the thread that you want to label or supply it with the Thread-ID to label**
+```cpp
+PFF::logger::register_label_for_thread("MainThread");
+```
+
+### Unregistering a Thread Label
+```cpp
+void unregister_label_for_thread(std::thread::id thread_id = std::this_thread::get_id());
+```
+
+## Example Usage
+Here is an example of how to use the logger in an application:
+
+```cpp
+void function_in_your_project() {
+
+    // Log messages
+    LOG(Info, "Application started.");
+    LOG(Debug, "Debugging application...");
     
-  - `CORE_ASSERT(expr, successMsg, failureMsg)`: Logs a message and breaks if the expression evaluates to false (core logs).
-  - `CORE_VALIDATE(expr, ReturnCommand, successMsg, failureMsg)`: Logs a message and executes `ReturnCommand` if the expression is false (core logs).
-  - `LOG_ASSERT(expr, successMsg, failureMsg)`: Similar to `CORE_ASSERT` but for client-side logs.
-  - `LOG_VALIDATE(expr, ReturnCommand, successMsg, failureMsg)`: Similar to `CORE_VALIDATE` but for client-side logs.
-    
-  ** Usage: **
+    // Register thread label
+    PFF::logger::register_label_for_thread("main_thread");
 
-  Here’s how you might use the logging system in practice:
+    // Log an error
+    LOG(Error, "An error occurred while processing data.");
+}
+```
 
-  Log messages of various severities
-  ```cpp
-LOG(Info, "informative message.");
-LOG(Error, "An error occurred in the application.");
-  ```
-
-  An assert will execute the  cause a debugbreak if the expression is false
-  ```cpp
-ASSERT(x > 0, "x is positive", "x is not positive");
-  ```
-
-  A validation will execute the [ReturnCommand] if the expression is false, in this case [return]
-  ```cpp
-VALIDATE(y < 10, return, "y is less than 10", "y is greater than or equal to 10");
-  ```
-
-  ## Log Levels
-   
-  Log messages hav diffrent severity levels:
-   Trace < Debug < Info < Warn < Error < Fatal
-
-  Control which log levels are enabled using the following definitions:
-   
-  - `LOG_LEVEL_ENABLED`: Set the log level for client-side logs. For example, `#define LOG_LEVEL_ENABLED 4` enables FATAL, ERROR, WARN, INFO, DEBUG, and TRACE levels.
-   - 0    =>   FATAL + ERROR
-   - 1    =>   FATAL + ERROR + WARN
-   - 2    =>   FATAL + ERROR + WARN + INFO
-   - 3    =>   FATAL + ERROR + WARN + INFO + DEBUG
-   - 4    =>   FATAL + ERROR + WARN + INFO + DEBUG + TRACE
-   
-  ## Log Formatting
-
-   Log messagen are formatted using special tags in the format string. Tags are replaced with relevant information when a log message is created. Here are some of the available tags:
-   The default format is "[$B$T:$J$E] [$B$L$X $I - $P:$G$E] $C$Z"
- 
-   - `$T` - Time in `hh:mm:ss` format
-   - `$H` - Hour (`hh`)
-   - `$M` - Minute (`mm`)
-   - `$S` - Second (`ss`)
-   - `$J` - Millisecond (`mmm`)
-   - `$N` - Date in `yyyy/mm/dd` format
-   - `$Y` - Year (`yyyy`)
-   - `$O` - Month (`mm`)
-   - `$D` - Day (`dd`)
-   - `$F` - Function name (full)
-   - `$P` - Function name (short)
-   - `$A` - Full file name
-   - `$K` - Shortened file name
-   - `$I` - Only file name
-   - `$G` - Line number
-   - `$L` - Log level (TRACE, DEBUG, INFO, WARN, ERROR, FATAL)
-   - `$C` - Message content
-   - `$B` - Color start (ANSI escape code)
-   - `$E` - Color end (ANSI escape code)
-   - `$X` - Alignment for certain log levels
-   - `$Z` - New line
-   
-   To change the format for all following messages, use:
-   ```cpp
-PFF::logger::set_format("$B[$T] $L $C$E");
-   ```
-
-   To revert to the previous format, use:
-   ```cpp
-PFF::logger::use_format_backup();
-   ```
-
-  ## Buffering Log Messages
-   
-   Decide which log levels should be buffered before writing to the file. The `set_buffer_Level` function allows you to specify the maximum log level that should be buffered:
-   
-   ```cpp
-PFF::logger::set_buffer_Level(3); // Buffers TRACE, DEBUG, INFO, and WARN; writes ERROR and FATAL directly
-   ```
- 
+## Conclusion
+The logger system in the PFF engine provides a robust and flexible way to handle logging across the application. By utilizing severity levels, customizable formats, and thread labeling, developers can effectively manage log output and improve debugging and monitoring capabilities.
